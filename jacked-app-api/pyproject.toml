@@ -1,0 +1,49 @@
+[project]
+name = "jacked-app-api"
+version = "0.1.0"
+description = "API do JackedApp: treino, evolução e dieta"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20",
+    "anthropic>=2.25,<3",
+    "fastapi>=0.168",
+    "psycopg[binary]>=3.3",
+    "pwdlib[argon2]>=0.4",
+    "pydantic[email]>=2.12",
+    "pydantic-settings>=2.16",
+    "pyjwt>=2.15",
+    "sqlalchemy>=2.1",
+    "tzdata>=2025.2",
+    "uvicorn[standard]>=0.58",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28", "mypy>=2.5", "pytest>=9.2", "pytest-cov>=7", "ruff>=0.17"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF", "PT", "DTZ"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # textos em português
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Cookie", "fastapi.Header"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+"app/seed_demo.py" = ["S311", "T201", "E501"]
+"app/catalog.py" = ["E501"]
+"app/services/foods.py" = ["E501"]
+
+[tool.mypy]
+strict = true
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.uv]
+package = false
