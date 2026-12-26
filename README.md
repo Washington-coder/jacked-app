@@ -106,6 +106,5 @@ npm run api:contract && npm run api:types
 
 - Confirmação de email e recuperação de senha.
 - Limite de tentativas de login compartilhado: hoje ele fica na memória e vale para um processo só.
-- GIF para todos os exercícios: 13 dos 48 têm.
 
 Créditos de terceiros em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
