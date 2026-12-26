@@ -1,17 +1,15 @@
-from types import SimpleNamespace
+import json
 from typing import Any
-from unittest.mock import Mock
 
-import anthropic
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
 from app.services.calories import (
-    ClaudeEstimator,
+    OpenRouterEstimator,
     TableEstimator,
-    _AiFood,
-    _AiMeal,
+    build_estimator,
     find_foods,
     split_grams,
 )
@@ -105,42 +103,75 @@ def test_people_cannot_delete_each_others_meals(athlete: TestClient) -> None:
     assert athlete.get("/api/meals/recent").json() == []
 
 
-def claude(**response: Any) -> tuple[ClaudeEstimator, Mock]:
-    client = Mock()
-    client.beta.messages.parse = Mock(**response)
-    return ClaudeEstimator(client, "claude-opus-5-6", TableEstimator()), client.beta.messages.parse
+def openrouter(
+    reply: httpx.Response | Exception,
+) -> tuple[OpenRouterEstimator, list[httpx.Request]]:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    client = httpx.Client(base_url="http://ia.test/v1", transport=httpx.MockTransport(handler))
+    return OpenRouterEstimator(client, ["a/b:free", "openrouter/free"], TableEstimator()), requests
 
 
-def answer(foods: list[_AiFood], stop_reason: str = "end_turn") -> SimpleNamespace:
-    return SimpleNamespace(stop_reason=stop_reason, parsed_output=_AiMeal(foods=foods))
+def answer(content: str | None, finish_reason: str = "stop") -> httpx.Response:
+    choice = {"finish_reason": finish_reason, "message": {"role": "assistant", "content": content}}
+    return httpx.Response(200, json={"model": "a/b:free", "choices": [choice]})
 
 
-def test_ai_only_names_the_foods_and_the_code_does_the_math() -> None:
-    foods = [
-        _AiFood(name="Tucumã", grams=200, kcal_per_100g=262),
-        _AiFood(name="Tapioca", grams=200, kcal_per_100g=5000),
-    ]
-    estimator, call = claude(return_value=answer(foods))
+FOODS = json.dumps(
+    {
+        "foods": [
+            {"name": "Tucumã", "grams": 200, "kcal_per_100g": 262},
+            {"name": "Tapioca", "grams": 200, "kcal_per_100g": 5000},
+        ]
+    }
+)
+
+
+@pytest.mark.parametrize("content", [FOODS, f"Aqui está:\n```json\n{FOODS}\n```"])
+def test_ai_only_names_the_foods_and_the_code_does_the_math(content: str) -> None:
+    estimator, requests = openrouter(answer(content))
 
     estimate = estimator.from_description("X-caboquinho", 300)
 
     assert estimate.source == "ia"
     assert [item.grams for item in estimate.items] == [150, 150]
     assert [item.kcal_per_100g for item in estimate.items] == [262, 900]
-    assert "X-caboquinho" in call.call_args.kwargs["messages"][0]["content"]
+    assert str(requests[0].url) == "http://ia.test/v1/chat/completions"
+    body = json.loads(requests[0].content)
+    assert body["models"] == ["a/b:free", "openrouter/free"]
+    assert "X-caboquinho" in body["messages"][1]["content"]
 
 
 @pytest.mark.parametrize(
-    "response",
+    "reply",
     [
-        {"side_effect": anthropic.APIConnectionError(request=httpx.Request("POST", "http://x"))},
-        {"side_effect": ValueError("json")},
-        {"return_value": answer([], "refusal")},
-        {"return_value": answer([])},
+        httpx.ConnectError("sem internet"),
+        httpx.ReadTimeout("demorou"),
+        httpx.Response(429, json={"error": {"code": 429, "message": "cota"}}),
+        httpx.Response(200, json={"error": {"code": 502, "message": "caiu"}}),
+        answer(FOODS, "length"),
+        answer(None),
+        answer("não sei"),
+        answer('{"foods": []}'),
     ],
 )
-def test_table_is_used_when_the_ai_fails(response: dict[str, Any]) -> None:
-    estimator, _ = claude(**response)
+def test_table_is_used_when_the_ai_fails(reply: httpx.Response | Exception) -> None:
+    estimator, _ = openrouter(reply)
 
     assert estimator.from_description("arroz", 100).source == "tabela"
     assert estimator.from_items([("arroz", 100)]).items[0].kcal_per_100g == 128
+
+
+def test_key_turns_the_ai_on_with_free_models_only() -> None:
+    settings = Settings(openrouter_api_key="chave")
+    estimator = build_estimator(settings)
+
+    assert isinstance(estimator, OpenRouterEstimator)
+    assert estimator._client.headers["Authorization"] == "Bearer chave"
+    assert all(m.endswith(":free") or m == "openrouter/free" for m in settings.openrouter_models)

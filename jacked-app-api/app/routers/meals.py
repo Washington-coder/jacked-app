@@ -34,7 +34,7 @@ FoodEstimator = Annotated[Estimator, Depends(get_estimator)]
 def today_meals(
     profile: CurrentProfile, db: DbSession, today: Today, settings: AppSettings
 ) -> DietTodayOut:
-    return diet.today_view(db, profile, today, settings.anthropic_api_key is not None)
+    return diet.today_view(db, profile, today, settings.openrouter_api_key is not None)
 
 
 @router.get("/history")

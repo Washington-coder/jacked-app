@@ -189,5 +189,5 @@ def test_production_needs_its_own_secret() -> None:
 
 
 def test_chave_de_ia_vazia_conta_como_desligada(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
-    assert Settings().anthropic_api_key is None
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    assert Settings().openrouter_api_key is None

@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from typing import Literal, Self
 
@@ -10,7 +11,12 @@ DEV_SECRET = "somente-para-desenvolvimento-troque-em-producao"  # noqa: S105
 class Settings(BaseSettings):
     """Configuração lida de variáveis de ambiente (ou do arquivo .env)."""
 
-    model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True, extra="ignore")
+    model_config = SettingsConfigDict(
+        # Os testes usam ENV_FILE vazio para não ler o .env de quem desenvolve.
+        env_file=os.getenv("ENV_FILE", ".env"),
+        env_ignore_empty=True,
+        extra="ignore",
+    )
 
     environment: Literal["development", "test", "production"] = "development"
     database_url: str = "sqlite:///./jacked.db"
@@ -23,8 +29,13 @@ class Settings(BaseSettings):
     default_timezone: str = "America/Sao_Paulo"
 
     # Sem chave, as calorias saem da tabela local (TACO).
-    anthropic_api_key: SecretStr | None = None
-    anthropic_model: str = "claude-opus-5-6"
+    openrouter_api_key: SecretStr | None = None
+    # Só modelos gratuitos. O último escolhe qualquer um que esteja disponível.
+    openrouter_models: list[str] = [
+        "z-ai/glm-5.3:free",
+        "particle-ai/particle-1:free",
+        "openrouter/free",
+    ]
 
     # Reservado para o login com o Google.
     google_client_id: str | None = None

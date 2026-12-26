@@ -2,7 +2,8 @@ import os
 
 os.environ["ENVIRONMENT"] = "test"
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
-os.environ.pop("ANTHROPIC_API_KEY", None)
+os.environ["ENV_FILE"] = ""
+os.environ.pop("OPENROUTER_API_KEY", None)
 
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass

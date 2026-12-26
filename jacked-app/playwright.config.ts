@@ -23,7 +23,7 @@ export default defineConfig({
       command:
         'rm -f e2e.db && uv run alembic upgrade head && uv run uvicorn app.main:app --port 8199',
       cwd: '../jacked-app-api',
-      env: { DATABASE_URL: 'sqlite:///./e2e.db', ANTHROPIC_API_KEY: '' },
+      env: { DATABASE_URL: 'sqlite:///./e2e.db', ENV_FILE: '', OPENROUTER_API_KEY: '' },
       url: `${API}/api/health`,
     },
     {
