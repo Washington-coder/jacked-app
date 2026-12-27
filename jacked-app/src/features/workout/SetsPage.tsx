@@ -5,9 +5,9 @@ import type { Catalog, Workout } from '@/api/types'
 import { ExerciseMedia } from '@/components/ExerciseMedia'
 import { QueryState } from '@/components/QueryState'
 import { BackLink, Page } from '@/components/ui/Page'
-import { cn } from '@/lib/cn'
 import { muscleText } from '@/lib/muscles'
-import { isComplete, nextExercise } from './progress'
+import { ExerciseDots } from './ExerciseDots'
+import { nextExercise } from './progress'
 import { SetLogger } from './SetLogger'
 
 function SetsScreen({ workout, catalog }: { workout: Workout; catalog: Catalog }) {
@@ -29,21 +29,7 @@ function SetsScreen({ workout, catalog }: { workout: Workout; catalog: Catalog }
             Exercício {position} de {workout.exercises.length}
           </span>
         </div>
-        <div aria-hidden className="mt-1 mb-4.5 flex gap-1">
-          {workout.exercises.map((exercise) => (
-            <span
-              key={exercise.slug}
-              className={cn(
-                'h-1.5 flex-1 rounded-[3px] transition-colors duration-300',
-                isComplete(exercise)
-                  ? 'bg-white'
-                  : exercise === current
-                    ? 'bg-link'
-                    : 'bg-brand-soft',
-              )}
-            />
-          ))}
-        </div>
+        <ExerciseDots workout={workout} current={current} />
         <h1 className="display text-[44px] leading-none">{info.name}</h1>
         <p className="mt-1 text-base">{muscleText(info.groups)}</p>
         <ExerciseMedia exercise={info} className="mt-3.5" />

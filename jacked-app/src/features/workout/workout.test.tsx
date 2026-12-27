@@ -66,7 +66,12 @@ describe('registrar série', () => {
     const sets = within(screen.getByRole('list', { name: 'Séries' }))
     expect(sets.getByText('42,5 × 7')).toBeInTheDocument()
 
+    const dots = within(screen.getByRole('list', { name: 'Exercícios do treino' }))
+    expect(dots.getByRole('listitem', { name: '1, agora' })).toBeInTheDocument()
+
     await user.click(second)
+    expect(await dots.findByRole('listitem', { name: '1, concluído' })).toBeInTheDocument()
+    expect(dots.getByRole('listitem', { name: '2, a fazer' })).toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: 'Próximo: Crucifixo' }))
 
     expect(await screen.findByRole('heading', { name: 'Crucifixo' })).toBeInTheDocument()
