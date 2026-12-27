@@ -65,7 +65,7 @@ function WeightForm({ initial, onDone }: { initial: number; onDone: () => void }
             inputMode="decimal"
             value={text}
             onChange={(event) => setText(event.target.value.replace(/[^\d.,]/g, '').slice(0, 5))}
-            className="w-28 bg-transparent text-right display text-[52px] leading-none"
+            className="w-28 bg-transparent text-right display text-[52px] leading-none text-weight"
           />
           <span className="text-[17px] text-muted">kg</span>
         </Stepper>

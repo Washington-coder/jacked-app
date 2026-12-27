@@ -59,6 +59,7 @@ export function PlateEntry({ aiEnabled }: { aiEnabled: boolean }) {
             id="peso"
             digits={4}
             unit="g"
+            className="text-weight"
             value={grams}
             onChange={(value) => update({ grams: Math.min(value, MAX_GRAMS) })}
           />

@@ -55,9 +55,9 @@ function EstimateScreen({ estimate, diet }: { estimate: Estimate; diet: DietToda
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-[17px] font-semibold">{item.name}</span>
-                  <span className="flex-none display text-2xl leading-none">
+                  <span className="flex-none display text-2xl leading-none text-kcal">
                     {formatNumber(kcalOf(item.grams, item.kcal_per_100g))}{' '}
-                    <span className="font-sans text-sm font-medium">kcal</span>
+                    <span className="font-sans text-sm font-medium text-ink">kcal</span>
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
@@ -75,7 +75,10 @@ function EstimateScreen({ estimate, diet }: { estimate: Estimate; diet: DietToda
                       disabled={item.grams === 0}
                       onStep={() => change(index, -10)}
                     />
-                    <span aria-live="polite" className="w-16 text-center text-[17px] font-semibold">
+                    <span
+                      aria-live="polite"
+                      className="w-16 text-center text-[17px] font-semibold text-weight"
+                    >
                       {formatNumber(item.grams)} g
                     </span>
                     <StepButton

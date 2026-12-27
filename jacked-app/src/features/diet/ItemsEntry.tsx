@@ -48,13 +48,13 @@ function FoodInput({ row, position, density, loading, onChange, onRemove }: Food
           onChange={(event) =>
             onChange({ grams: Math.min(parseDigits(event.target.value), MAX_GRAMS) })
           }
-          className="w-full min-w-0 bg-transparent text-right text-[17px] font-semibold"
+          className="w-full min-w-0 bg-transparent text-right text-[17px] font-semibold text-weight"
         />
         <span className="text-[15px] text-muted">g</span>
       </span>
       <span
         aria-label={`Calorias da comida ${position}`}
-        className={`w-13 text-right display text-2xl ${loading ? 'animate-pulse text-muted' : ''}`}
+        className={`w-13 text-right display text-2xl ${loading ? 'animate-pulse text-muted' : 'text-kcal'}`}
       >
         {density === null ? '–' : formatNumber(kcalOf(row.grams, density))}
       </span>

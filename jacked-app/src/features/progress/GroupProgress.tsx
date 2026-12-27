@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useCatalog } from '@/api/queries'
 import type { Progress } from '@/api/types'
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
@@ -13,6 +13,7 @@ import { periodLabel, trendColor } from './periods'
 type Group = Progress['groups'][number]
 type ExerciseProgress = Group['exercises'][number]
 
+const unitColor = ({ unit }: ExerciseProgress) => (unit === 'kg' ? 'text-weight' : 'text-reps')
 const unitText = ({ unit }: ExerciseProgress) => (unit === 'kg' ? ' kg' : ' reps')
 
 interface PanelProps {
@@ -80,7 +81,12 @@ function ExercisePanel({ progress, title, exercise }: PanelProps & { exercise: E
         aria-live="polite"
         className="flex flex-col items-center gap-3 rounded-[14px] bg-brand-deep px-3 pt-5.5 pb-4.5 text-center"
       >
-        <p className="display text-[116px] leading-[0.8] whitespace-nowrap">
+        <p
+          className={cn(
+            'display text-[116px] leading-[0.8] whitespace-nowrap',
+            unitColor(exercise),
+          )}
+        >
           <AnimatedNumber value={point.value} format={formatKg} />
           <span className="ml-1 text-[56px]">{exercise.unit}</span>
         </p>
@@ -105,6 +111,21 @@ function ExercisePanel({ progress, title, exercise }: PanelProps & { exercise: E
   )
 }
 
+/** De quanto para quanto, na cor de carga ou de repetições. */
+function Range({ item }: { item: ExerciseProgress }) {
+  const value = (point: { value: number } | undefined) => (
+    <span className={cn('font-semibold', unitColor(item))}>
+      {formatKg(point?.value ?? 0)}
+      {unitText(item)}
+    </span>
+  )
+  return (
+    <>
+      {value(item.points[0])} para {value(item.points.at(-1))}
+    </>
+  )
+}
+
 function ProgressRow({
   name,
   detail,
@@ -113,7 +134,7 @@ function ProgressRow({
   onSelect,
 }: {
   name: string
-  detail: string
+  detail: ReactNode
   change: number
   selected: boolean
   onSelect: () => void
@@ -198,7 +219,7 @@ export function GroupProgress({ group, progress }: GroupProgressProps) {
             <ProgressRow
               key={item.slug}
               name={nameOf(item.slug)}
-              detail={`${formatKg(item.points[0]?.value ?? 0)}${unitText(item)} para ${formatKg(item.points.at(-1)?.value ?? 0)}${unitText(item)}`}
+              detail={<Range item={item} />}
               change={item.change_percent}
               selected={item === exercise}
               onSelect={() => setSlug(item.slug)}

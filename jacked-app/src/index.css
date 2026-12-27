@@ -33,6 +33,11 @@
   --color-bad-on-brand: #ff7d82;
   --color-bad-surface: #40242a;
 
+  /* Números em destaque, a mesma cor em todas as telas */
+  --color-kcal: #ffd15c;
+  --color-weight: #5fd9f5;
+  --color-reps: #e79bff;
+
   /* Corpo humano */
   --color-muscle: #ff4438;
   --color-muscle-idle: #626977;

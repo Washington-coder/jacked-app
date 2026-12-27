@@ -26,7 +26,7 @@ function BalanceCard({ diet }: { diet: DietToday }) {
         {left >= 0 ? 'Você ainda pode comer hoje' : 'Você passou da meta de hoje'}
       </CardTitle>
       <p>
-        <span className="display text-[88px] leading-[0.9]">
+        <span className="display text-[88px] leading-[0.9] text-kcal">
           <AnimatedNumber value={Math.abs(left)} />
         </span>{' '}
         <span className="text-[19px] font-medium">kcal</span>
@@ -45,14 +45,18 @@ function BalanceCard({ diet }: { diet: DietToday }) {
           />
         </div>
         <div className="mt-2 flex items-center justify-between text-base">
-          <span>Comeu {formatNumber(eaten)}</span>
+          <span>
+            Comeu <strong className="font-semibold text-kcal">{formatNumber(eaten)}</strong>
+          </span>
           <button
             type="button"
             onClick={() => setEditing(true)}
             className="-my-1 flex min-h-11 items-center gap-1.5 rounded-lg border-[1.5px] border-link px-3 font-semibold transition-colors hover:bg-brand-soft"
           >
             <Target aria-hidden className="size-4.5" />
-            Meta {formatNumber(goal)}
+            <span>
+              Meta <span className="text-kcal">{formatNumber(goal)}</span>
+            </span>
           </button>
         </div>
       </div>

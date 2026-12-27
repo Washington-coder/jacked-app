@@ -35,6 +35,7 @@ function GoalForm({ goal, onDone }: { goal: number; onDone: () => void }) {
           label="Meta de calorias por dia"
           digits={4}
           unit="kcal"
+          className="text-kcal"
           value={value}
           onChange={(next) => setValue(Math.min(next, MAX))}
         />

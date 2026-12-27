@@ -14,8 +14,15 @@ import { useRestTimer } from './useRestTimer'
 const MAX_WEIGHT = 500
 const MAX_REPS = 100
 
-const setText = (weight: number, reps: number) =>
-  weight > 0 ? `${formatKg(weight)} × ${reps}` : `${reps} reps`
+function SetText({ weight, reps }: { weight: number; reps: number }) {
+  const count = <span className="text-reps">{reps}</span>
+  if (weight === 0) return <>{count} reps</>
+  return (
+    <>
+      <span className="text-weight">{formatKg(weight)}</span> × {count}
+    </>
+  )
+}
 
 function SetList({ exercise }: { exercise: WorkoutExercise }) {
   return (
@@ -29,14 +36,14 @@ function SetList({ exercise }: { exercise: WorkoutExercise }) {
             aria-current={current ? 'step' : undefined}
             className={cn(
               'flex min-h-15.5 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px] border-2 transition-colors duration-300',
-              done && 'border-ink bg-ink text-bg',
+              done && 'border-good bg-card',
               !done && current && 'border-link bg-card text-link',
               !done && !current && 'border-line text-muted',
             )}
           >
             <span className="text-[13px] font-medium">{done ? 'Feita' : `Série ${index + 1}`}</span>
             <span className="display text-xl leading-none">
-              {done ? setText(done.weight, done.reps) : current ? 'agora' : '–'}
+              {done ? <SetText {...done} /> : current ? 'agora' : '–'}
             </span>
           </li>
         )
@@ -97,7 +104,7 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
         <p className="mx-1 mb-1.5 text-base font-semibold">Carga</p>
         <Stepper name="carga" onDown={() => changeWeight(-1)} onUp={() => changeWeight(1)}>
           <span aria-live="polite">
-            <span className="display text-[46px] leading-none">{formatKg(weight)}</span>{' '}
+            <span className="display text-[46px] leading-none text-weight">{formatKg(weight)}</span>{' '}
             <span className="text-[17px] text-muted">kg</span>
           </span>
         </Stepper>
@@ -109,7 +116,7 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
           onDown={() => setReps((value) => clamp(value - 1, 1, MAX_REPS))}
           onUp={() => setReps((value) => clamp(value + 1, 1, MAX_REPS))}
         >
-          <span aria-live="polite" className="display text-[46px] leading-none">
+          <span aria-live="polite" className="display text-[46px] leading-none text-reps">
             {reps}
           </span>
         </Stepper>

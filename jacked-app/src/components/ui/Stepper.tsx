@@ -97,10 +97,20 @@ interface NumberFieldProps {
   /** Casas da largura do campo. */
   digits: number
   unit: string
+  /** Cor do número, como text-weight. */
+  className?: string
 }
 
 /** Número grande que também aceita digitação, para usar dentro do Stepper. */
-export function NumberField({ id, label, value, onChange, digits, unit }: NumberFieldProps) {
+export function NumberField({
+  id,
+  label,
+  value,
+  onChange,
+  digits,
+  unit,
+  className,
+}: NumberFieldProps) {
   return (
     <>
       <input
@@ -110,7 +120,7 @@ export function NumberField({ id, label, value, onChange, digits, unit }: Number
         value={value || ''}
         onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, '')))}
         style={{ width: `${digits * 0.5 + 0.05}em` }}
-        className="bg-transparent text-right display text-[46px] leading-none"
+        className={cn('bg-transparent text-right display text-[46px] leading-none', className)}
       />
       <span className="text-[17px] text-muted">{unit}</span>
     </>

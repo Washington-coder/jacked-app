@@ -54,7 +54,7 @@ export function BodyWeightCard({ progress }: { progress: Progress }) {
             aria-live="polite"
             className="-mt-2 flex flex-col items-center gap-4.5 rounded-[14px] bg-bg px-3 pt-7 pb-6 text-center"
           >
-            <p className="display text-[116px] leading-[0.8] whitespace-nowrap">
+            <p className="display text-[116px] leading-[0.8] whitespace-nowrap text-weight">
               <AnimatedNumber value={point.value} format={formatKg} />
               <span className="ml-1 text-[56px]">kg</span>
             </p>

@@ -58,7 +58,7 @@ describe('registrar série', () => {
     expect(sent[0]).toEqual({ exercise: 'supino-reto', position: 0, weight: 42.5, reps: 7 })
     expect(screen.getByRole('timer')).toHaveTextContent('Descanso 1:30')
     const sets = within(screen.getByRole('list', { name: 'Séries' }))
-    expect(sets.getByText('42,5 × 7')).toBeInTheDocument()
+    expect(sets.getAllByRole('listitem')[0]).toHaveTextContent('42,5 × 7')
 
     const dots = within(screen.getByRole('list', { name: 'Exercícios do treino' }))
     expect(dots.getByRole('listitem', { name: '1, agora' })).toBeInTheDocument()

@@ -54,11 +54,16 @@ function ExerciseRow({
         <span className="mt-0.5 block text-sm text-muted">{info && muscleText(info.groups)}</span>
       </span>
       <span className="flex-none text-right">
-        <span className="block display text-[22px] leading-tight">
+        <span
+          className={cn(
+            'block display text-[22px] leading-tight',
+            item.weight > 0 && 'text-weight',
+          )}
+        >
           {item.weight > 0 ? `${formatKg(item.weight)} kg` : 'Sem carga'}
         </span>
         <span className="mt-0.5 block text-sm text-muted">
-          {item.sets} × {item.reps}
+          {item.sets} × <span className="text-[17px] font-bold text-reps">{item.reps}</span>
         </span>
       </span>
     </>

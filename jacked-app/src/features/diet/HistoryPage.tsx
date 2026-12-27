@@ -104,9 +104,9 @@ function HistoryContent({ history }: { history: DietHistory }) {
       <Card className="pb-2">
         <div className="flex items-baseline justify-between gap-3">
           <CardTitle>{dayTitle(selected)}</CardTitle>
-          <span className="flex-none display text-[28px] leading-none">
+          <span className="flex-none display text-[28px] leading-none text-kcal">
             {formatNumber(selected.kcal)}{' '}
-            <span className="font-sans text-[15px] font-medium">kcal</span>
+            <span className="font-sans text-[15px] font-medium text-ink">kcal</span>
           </span>
         </div>
         <p className="mt-1 mb-2 text-[15px] text-muted">

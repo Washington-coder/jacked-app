@@ -18,9 +18,13 @@ export function MealSheet({ meal, onClose }: { meal: Meal | null; onClose: () =>
       onOpenChange={(open) => !open && onClose()}
       title={meal?.description ?? ''}
       description={
-        meal
-          ? `${mealName(meal.meal_type)}, ${formatNumber(meal.grams)} g, ${formatNumber(meal.kcal)} kcal`
-          : undefined
+        meal && (
+          <>
+            {mealName(meal.meal_type)},{' '}
+            <span className="font-semibold text-weight">{formatNumber(meal.grams)} g</span>,{' '}
+            <span className="font-semibold text-kcal">{formatNumber(meal.kcal)} kcal</span>
+          </>
+        )
       }
     >
       {meal && (

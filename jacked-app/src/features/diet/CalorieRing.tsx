@@ -52,7 +52,11 @@ export function CalorieRing({ eaten, meal, goal, caption, size }: CalorieRingPro
         )}
       >
         <span
-          className={cn('display', size === 'lg' ? 'text-[88px]' : 'text-[50px]', 'leading-[0.85]')}
+          className={cn(
+            'display text-kcal',
+            size === 'lg' ? 'text-[88px]' : 'text-[50px]',
+            'leading-[0.85]',
+          )}
         >
           <AnimatedNumber value={meal} />
         </span>
@@ -67,7 +71,7 @@ export function CalorieRing({ eaten, meal, goal, caption, size }: CalorieRingPro
 function LegendItem({ value, label, dot }: { value: number; label: string; dot: string }) {
   return (
     <div>
-      <p className="display text-[28px] leading-none">{formatNumber(value)}</p>
+      <p className="display text-[28px] leading-none text-kcal">{formatNumber(value)}</p>
       <p className="mt-1 flex items-center gap-2 text-[15px]">
         <span aria-hidden className={cn('size-[11px] rounded-full', dot)} />
         {label}

@@ -16,9 +16,12 @@ function MealRow({ meal }: { meal: Meal }) {
         </span>
       </span>
       <span className="flex-none text-right">
-        <span className="block text-sm text-muted">{formatNumber(meal.grams)} g</span>
-        <span className="mt-0.5 block display text-2xl leading-tight">
-          {formatNumber(meal.kcal)} <span className="font-sans text-sm font-medium">kcal</span>
+        <span className="block text-[15px] font-semibold text-weight">
+          {formatNumber(meal.grams)} g
+        </span>
+        <span className="mt-0.5 block display text-2xl leading-tight text-kcal">
+          {formatNumber(meal.kcal)}{' '}
+          <span className="font-sans text-sm font-medium text-ink">kcal</span>
         </span>
       </span>
     </>
