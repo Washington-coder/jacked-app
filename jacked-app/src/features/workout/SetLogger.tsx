@@ -8,7 +8,7 @@ import { Stepper } from '@/components/ui/Stepper'
 import { cn } from '@/lib/cn'
 import { clamp, formatClock, formatKg } from '@/lib/format'
 import { FinishWorkoutButton } from './FinishWorkoutButton'
-import { barHint, isComplete, minimumWeight, nextExercise } from './progress'
+import { isComplete, minimumWeight, nextExercise } from './progress'
 import { useRestTimer } from './useRestTimer'
 
 const MAX_WEIGHT = 500
@@ -67,7 +67,6 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
   const before = workout.exercises[index - 1]
   const after = workout.exercises[index + 1]
   const busy = save.isPending || undo.isPending
-  const plates = info.is_bar ? barHint(weight) : null
 
   if (workout.id === null) return null
   const path = { workout_id: workout.id }
@@ -95,16 +94,7 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
   return (
     <PageBody className="gap-2.5">
       <div>
-        <p className="mx-1 mb-1.5 flex items-baseline justify-between gap-3 text-base font-semibold">
-          Carga
-          {info.is_bar && (
-            <span className="text-sm font-medium text-muted">
-              {plates
-                ? `barra 20 kg + ${formatKg(plates.plates)} kg de cada lado`
-                : 'só a barra, 20 kg'}
-            </span>
-          )}
-        </p>
+        <p className="mx-1 mb-1.5 text-base font-semibold">Carga</p>
         <Stepper name="carga" onDown={() => changeWeight(-1)} onUp={() => changeWeight(1)}>
           <span aria-live="polite">
             <span className="display text-[46px] leading-none">{formatKg(weight)}</span>{' '}

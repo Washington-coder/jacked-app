@@ -5,7 +5,7 @@ import { session, workout } from '@/test/fixtures'
 import { MUSCLE_GROUPS } from '@/lib/muscles'
 import { renderApp } from '@/test/render'
 import { server, url } from '@/test/server'
-import { barHint, nextExercise } from './progress'
+import { nextExercise } from './progress'
 
 interface SetBody {
   exercise: string
@@ -41,11 +41,6 @@ describe('progresso do treino', () => {
     expect(nextExercise(workout, 'supino-reto')?.slug).toBe('crucifixo')
     expect(nextExercise(workout, 'crucifixo')?.slug).toBe('supino-reto')
   })
-
-  it('calcula as anilhas de cada lado', () => {
-    expect(barHint(42.5)).toEqual({ plates: 11.25 })
-    expect(barHint(20)).toBeNull()
-  })
 })
 
 describe('registrar série', () => {
@@ -54,7 +49,6 @@ describe('registrar série', () => {
     const { user } = renderApp('/treino/series')
 
     expect(await screen.findByRole('heading', { name: 'Supino reto' })).toBeInTheDocument()
-    expect(screen.getByText('barra 20 kg + 10 kg de cada lado')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Aumentar carga' }))
     await user.click(screen.getByRole('button', { name: 'Diminuir repetições' }))

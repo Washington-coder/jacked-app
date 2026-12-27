@@ -13,9 +13,4 @@ export const setsPath = (slug: string) => `/treino/series?exercicio=${slug}`
 
 const BAR_KG = 20
 
-/** Quanto colocar de cada lado da barra. */
-export function barHint(weight: number): { plates: number } | null {
-  return weight > BAR_KG ? { plates: (weight - BAR_KG) / 2 } : null
-}
-
 export const minimumWeight = (isBar: boolean) => (isBar ? BAR_KG : 0)
