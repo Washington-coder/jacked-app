@@ -62,8 +62,8 @@ function ExerciseRow({
         >
           {item.weight > 0 ? `${formatKg(item.weight)} kg` : 'Sem carga'}
         </span>
-        <span className="mt-0.5 block text-sm text-muted">
-          {item.sets} × <span className="text-[17px] font-bold text-reps">{item.reps}</span>
+        <span className="mt-0.5 block text-[17px] font-bold text-reps">
+          {item.sets} × {item.reps}
         </span>
       </span>
     </>
