@@ -50,7 +50,7 @@ function FoodInput({ row, position, density, loading, onChange, onRemove }: Food
           }
           className="w-full min-w-0 bg-transparent text-right text-[17px] font-semibold text-weight"
         />
-        <span className="text-[15px] text-muted">g</span>
+        <span className="text-[15px] text-weight">g</span>
       </span>
       <span
         aria-label={`Calorias da comida ${position}`}

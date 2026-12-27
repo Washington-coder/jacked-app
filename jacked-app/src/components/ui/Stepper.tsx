@@ -99,6 +99,7 @@ interface NumberFieldProps {
   unit: string
   /** Cor do número, como text-weight. */
   className?: string
+  unitClassName?: string
 }
 
 /** Número grande que também aceita digitação, para usar dentro do Stepper. */
@@ -110,6 +111,7 @@ export function NumberField({
   digits,
   unit,
   className,
+  unitClassName,
 }: NumberFieldProps) {
   return (
     <>
@@ -122,7 +124,7 @@ export function NumberField({
         style={{ width: `${digits * 0.5 + 0.05}em` }}
         className={cn('bg-transparent text-right display text-[46px] leading-none', className)}
       />
-      <span className="text-[17px] text-muted">{unit}</span>
+      <span className={cn('text-[17px] text-muted', unitClassName)}>{unit}</span>
     </>
   )
 }

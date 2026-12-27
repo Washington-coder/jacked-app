@@ -43,7 +43,7 @@ export function RecentMeals({ meals, isPicked, onPick }: RecentMealsProps) {
                 </span>
                 <span className="flex-none display text-[26px] leading-none text-weight">
                   {formatNumber(meal.grams)}{' '}
-                  <span className="font-sans text-[15px] font-medium text-muted">g</span>
+                  <span className="font-sans text-[15px] font-medium">g</span>
                 </span>
               </button>
             </li>
