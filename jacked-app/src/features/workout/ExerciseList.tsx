@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { useCatalog } from '@/api/queries'
 import type { Exercise, Workout, WorkoutExercise } from '@/api/types'
 import { cn } from '@/lib/cn'
-import { shortDate } from '@/lib/dates'
 import { formatKg } from '@/lib/format'
 import { muscleText } from '@/lib/muscles'
 import { isComplete, nextExercise, setsPath } from './progress'
@@ -60,7 +59,6 @@ function ExerciseRow({
         </span>
         <span className="mt-0.5 block text-sm text-muted">
           {item.sets} × {item.reps}
-          {item.last && <span className="sr-only">, carga de {shortDate(item.last.date)}</span>}
         </span>
       </span>
     </>
