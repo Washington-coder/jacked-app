@@ -52,8 +52,15 @@ A API funciona sem configurar nada. Para mudar algo, copie `jacked-app-api/.env.
 | `ENVIRONMENT` | `development`, `test` ou `production`. Em produção o cookie só vai por HTTPS. |
 | `DATABASE_URL` | O padrão é SQLite. Também funciona com PostgreSQL. |
 | `JWT_SECRET` | Assina os tokens. É obrigatória em produção. |
-| `ANTHROPIC_API_KEY` | Liga a IA que estima as calorias. Sem ela, vale uma tabela de alimentos local. |
+| `OPENROUTER_API_KEY` | Liga a IA que estima as calorias, pelo [OpenRouter](https://openrouter.ai). Sem ela, vale uma tabela de alimentos local. |
+| `OPENROUTER_MODELS` | Lista de modelos, tentados em ordem. O padrão usa só modelos gratuitos. |
 | `DEFAULT_TIMEZONE` | Fuso usado quando o aparelho não informa o dele. |
+
+### Limites dos modelos gratuitos
+
+O OpenRouter aceita 20 chamadas por minuto e 50 por dia, somando todas as pessoas que usam a mesma chave. O limite diário sobe para 1000 depois de comprar 10 créditos. Quando a cota acaba ou nenhum modelo responde, o app usa a tabela local.
+
+Os modelos gratuitos entram e saem do ar. Veja os atuais em https://openrouter.ai/models?q=free e prefira os que aceitam `structured_outputs`.
 
 ## Como o login funciona
 

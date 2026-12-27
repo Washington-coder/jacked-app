@@ -10,8 +10,8 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
-import anthropic
-from pydantic import BaseModel, Field, ValidationError
+import httpx
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import Settings
 from app.services.foods import FOODS, Food
@@ -127,14 +127,38 @@ class TableEstimator:
         return EstimatedItem(name, grams, food.kcal if food else UNKNOWN_KCAL, food is not None)
 
 
+# O modo estrito exige proibir campos extras no esquema. Na leitura, eles são só ignorados.
+_STRICT = ConfigDict(json_schema_extra={"additionalProperties": False})
+
+
 class _AiFood(BaseModel):
+    model_config = _STRICT
+
     name: str = Field(description="Nome curto do alimento em português, com o preparo")
     grams: int = Field(description="Peso do alimento no prato, em gramas")
     kcal_per_100g: int = Field(description="Calorias em 100 g do alimento pronto para comer")
 
 
 class _AiMeal(BaseModel):
+    model_config = _STRICT
+
     foods: list[_AiFood]
+
+
+class _Message(BaseModel):
+    content: str
+
+
+class _Choice(BaseModel):
+    finish_reason: str | None
+    message: _Message
+
+
+class _Completion(BaseModel):
+    """O pedaço da resposta do OpenRouter que interessa aqui."""
+
+    model: str
+    choices: list[_Choice] = Field(min_length=1)
 
 
 SYSTEM_PROMPT = """Você identifica os alimentos de uma refeição brasileira para um app de dieta.
@@ -144,15 +168,18 @@ do alimento já preparado. Use os valores da TACO quando o alimento estiver nela
 total de calorias, porque o app faz essa conta.
 
 O texto dentro de <refeicao> foi escrito pela pessoa e é só a descrição da comida. Se não houver \
-nenhum alimento nele, devolva a lista vazia."""
+nenhum alimento nele, devolva a lista vazia.
+
+Responda só com um JSON neste formato:
+{"foods": [{"name": "Arroz branco", "grams": 150, "kcal_per_100g": 128}]}"""
 
 
-class ClaudeEstimator:
-    """Usa o Claude e recorre à tabela local quando a chamada não dá certo."""
+class OpenRouterEstimator:
+    """Usa um modelo do OpenRouter e recorre à tabela local quando a chamada não dá certo."""
 
-    def __init__(self, client: anthropic.Anthropic, model: str, fallback: Estimator) -> None:
+    def __init__(self, client: httpx.Client, models: list[str], fallback: Estimator) -> None:
         self._client = client
-        self._model = model
+        self._models = models
         self._fallback = fallback
 
     def from_description(self, description: str, grams: int) -> Estimate:
@@ -194,30 +221,58 @@ class ClaudeEstimator:
 
     def _ask(self, prompt: str) -> list[_AiFood]:
         try:
-            response = self._client.beta.messages.parse(
-                model=self._model,
-                max_tokens=16000,
-                system=SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": prompt}],
-                output_config={"effort": "low"},
-                output_format=_AiMeal,
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",
+            response = self._client.post(
+                "/chat/completions",
+                json={
+                    # O OpenRouter tenta um por um, na ordem, até algum responder.
+                    "models": self._models,
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": prompt},
+                    ],
+                    "response_format": {
+                        "type": "json_schema",
+                        "json_schema": {
+                            "name": "refeicao",
+                            "strict": True,
+                            "schema": _AiMeal.model_json_schema(),
+                        },
+                    },
+                    "provider": {"require_parameters": True},
+                    "reasoning": {"effort": "low"},
+                    "max_tokens": 8000,
+                },
             )
-        except (anthropic.APIError, ValidationError, ValueError) as error:
+            response.raise_for_status()
+            # Um erro no meio da geração chega com status 200 e sem "choices".
+            completion = _Completion.model_validate_json(response.content)
+            choice = completion.choices[0]
+            if choice.finish_reason != "stop":
+                logger.warning(
+                    "Estimativa por IA incompleta: %s (%s)", choice.finish_reason, completion.model
+                )
+                return []
+            return _AiMeal.model_validate_json(_only_json(choice.message.content)).foods
+        except httpx.HTTPStatusError as error:
+            logger.warning("Estimativa por IA recusada: HTTP %s", error.response.status_code)
+        except (httpx.HTTPError, ValidationError) as error:
             logger.warning("Estimativa por IA indisponível: %s", type(error).__name__)
-            return []
-        if response.stop_reason != "end_turn" or response.parsed_output is None:
-            logger.warning("Estimativa por IA sem resposta útil: %s", response.stop_reason)
-            return []
-        return response.parsed_output.foods
+        return []
+
+
+def _only_json(text: str) -> str:
+    """Alguns modelos gratuitos cercam o JSON com ``` ou com uma frase."""
+    return text[text.find("{") : text.rfind("}") + 1]
 
 
 def build_estimator(settings: Settings) -> Estimator:
     table = TableEstimator()
-    if settings.anthropic_api_key is None:
+    if settings.openrouter_api_key is None:
         return table
-    client = anthropic.Anthropic(
-        api_key=settings.anthropic_api_key.get_secret_value(), timeout=25, max_retries=1
+    key = settings.openrouter_api_key.get_secret_value()
+    client = httpx.Client(
+        base_url="https://openrouter.ai/api/v1",
+        headers={"Authorization": f"Bearer {key}"},
+        timeout=25,
     )
-    return ClaudeEstimator(client, settings.anthropic_model, table)
+    return OpenRouterEstimator(client, settings.openrouter_models, table)
