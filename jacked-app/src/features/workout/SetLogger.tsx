@@ -1,4 +1,4 @@
-import { Undo2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { useSaveSet, useUndoSet } from '@/api/queries'
 import type { Exercise, Workout, WorkoutExercise } from '@/api/types'
@@ -64,6 +64,9 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
 
   const complete = isComplete(exercise)
   const next = nextExercise(workout, exercise.slug)
+  const index = workout.exercises.indexOf(exercise)
+  const before = workout.exercises[index - 1]
+  const after = workout.exercises[index + 1]
   const busy = save.isPending || undo.isPending
   const plates = info.is_bar ? barHint(weight) : null
 
@@ -150,6 +153,28 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
         )}
         {complete && !next && <FinishWorkoutButton workout={workout} />}
       </div>
+      <nav aria-label="Trocar de exercício" className="flex gap-2.5">
+        <Button
+          variant="secondary"
+          disabled={busy || !before}
+          onClick={() => before && onOpen(before.slug)}
+          aria-label="Exercício anterior"
+          className="flex-1"
+        >
+          <ChevronLeft aria-hidden className="size-5" strokeWidth={2.4} />
+          Anterior
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={busy || !after}
+          onClick={() => after && onOpen(after.slug)}
+          aria-label="Próximo exercício"
+          className="flex-1"
+        >
+          Próximo
+          <ChevronRight aria-hidden className="size-5" strokeWidth={2.4} />
+        </Button>
+      </nav>
     </PageBody>
   )
 }

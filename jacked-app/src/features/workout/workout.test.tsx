@@ -78,6 +78,24 @@ describe('registrar série', () => {
     expect(screen.getByText('Primeira vez neste exercício')).toBeInTheDocument()
   })
 
+  it('anda pelos exercícios nos dois sentidos, sem precisar terminar as séries', async () => {
+    const sent = fakeWorkoutApi(workout)
+    const { user } = renderApp('/treino/series')
+
+    const back = () => screen.getByRole('button', { name: 'Exercício anterior' })
+    const forward = () => screen.getByRole('button', { name: 'Próximo exercício' })
+    await screen.findByRole('heading', { name: 'Supino reto' })
+    expect(back()).toBeDisabled()
+
+    await user.click(forward())
+    expect(await screen.findByRole('heading', { name: 'Crucifixo' })).toBeInTheDocument()
+    expect(forward()).toBeDisabled()
+
+    await user.click(back())
+    expect(await screen.findByRole('heading', { name: 'Supino reto' })).toBeInTheDocument()
+    expect(sent).toEqual([])
+  })
+
   it('pergunta antes de finalizar com séries faltando', async () => {
     fakeWorkoutApi({ ...workout, done_sets: 1 })
     const { user } = renderApp('/treino')
