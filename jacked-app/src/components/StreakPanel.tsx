@@ -6,6 +6,8 @@ interface StreakPanelProps {
   streak: Dashboard['streak']
   /** Frase de parabéns quando a sequência está de pé. */
   praise: string
+  /** Destaca a frase, para a hora em que o treino acaba. */
+  celebrate?: boolean
 }
 
 function recordText({ current, record }: Dashboard['streak']) {
@@ -15,7 +17,7 @@ function recordText({ current, record }: Dashboard['streak']) {
   return `${plural(missing, 'Falta', 'Faltam')} ${missing} para igualar seu recorde de ${record}.`
 }
 
-export function StreakPanel({ streak, praise }: StreakPanelProps) {
+export function StreakPanel({ streak, praise, celebrate = false }: StreakPanelProps) {
   const active = streak.current > 0
   return (
     <>
@@ -29,7 +31,13 @@ export function StreakPanel({ streak, praise }: StreakPanelProps) {
         </p>
       </div>
       <div className="text-center">
-        <p className="text-lg leading-snug font-semibold text-balance">
+        <p
+          className={
+            celebrate
+              ? 'display text-[34px] leading-tight'
+              : 'text-lg leading-snug font-semibold text-balance'
+          }
+        >
           {active ? praise : streak.record > 0 ? 'Bora recomeçar a sequência!' : 'Bora começar?'}
         </p>
         <p className="mt-1 text-[15px] text-muted">{recordText(streak)}</p>

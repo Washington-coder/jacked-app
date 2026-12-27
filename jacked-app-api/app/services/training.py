@@ -326,8 +326,8 @@ def summary(db: Session, workout: Workout, today: date) -> WorkoutSummaryOut:
         id=workout.id,
         date=workout.date,
         title=workout.title,
+        exercise_count=len({item.exercise for item in workout.sets}),
         set_count=len(workout.sets),
-        volume_kg=round(sum(item.weight * item.reps for item in workout.sets), 1),
         streak=streak_of(db, workout.user_id, today),
         week_groups=sorted(set().union(*week.values())),
     )

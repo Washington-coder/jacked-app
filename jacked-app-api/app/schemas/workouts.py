@@ -70,7 +70,7 @@ class WorkoutSummaryOut(BaseModel):
     id: int
     date: date
     title: str
+    exercise_count: int
     set_count: int
-    volume_kg: float
     streak: StreakOut
     week_groups: list[str]

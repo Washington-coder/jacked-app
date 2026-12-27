@@ -75,6 +75,7 @@ test('da conta nova ao treino, à dieta e à evolução', async ({ page }) => {
   await test.step('treino do dia', async () => {
     await trainEverything(page)
     await expect(page.getByRole('heading', { name: 'Treino concluído' })).toBeVisible()
+    await expect(page.getByText('Parabéns!')).toBeVisible()
     await expect(page.getByText('Este é o seu recorde.')).toBeVisible()
     await page.getByRole('link', { name: 'Voltar para o início' }).click()
     await expect(page.getByRole('img', { name: /treino feito/ })).toBeVisible()

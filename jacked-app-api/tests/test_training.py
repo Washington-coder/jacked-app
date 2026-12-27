@@ -71,7 +71,7 @@ def test_full_workout(athlete: TestClient, clock: Clock, train: Train) -> None:
 
     assert summary["title"] == "Peito"
     assert summary["set_count"] > 0
-    assert summary["volume_kg"] > 0
+    assert 0 < summary["exercise_count"] < summary["set_count"]
     assert summary["streak"] == {"current": 1, "record": 1}
     assert {"peito", "triceps"} <= set(summary["week_groups"])
 

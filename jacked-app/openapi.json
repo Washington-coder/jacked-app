@@ -3016,13 +3016,13 @@
             "type": "string",
             "title": "Title"
           },
+          "exercise_count": {
+            "type": "integer",
+            "title": "Exercise Count"
+          },
           "set_count": {
             "type": "integer",
             "title": "Set Count"
-          },
-          "volume_kg": {
-            "type": "number",
-            "title": "Volume Kg"
           },
           "streak": {
             "$ref": "#/components/schemas/StreakOut"
@@ -3040,8 +3040,8 @@
           "id",
           "date",
           "title",
+          "exercise_count",
           "set_count",
-          "volume_kg",
           "streak",
           "week_groups"
         ],

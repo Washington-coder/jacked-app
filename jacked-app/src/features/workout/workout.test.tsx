@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import type { Workout } from '@/api/types'
 import { session, workout } from '@/test/fixtures'
+import { MUSCLE_GROUPS } from '@/lib/muscles'
 import { renderApp } from '@/test/render'
 import { server, url } from '@/test/server'
 import { barHint, nextExercise } from './progress'
@@ -132,4 +133,28 @@ it('finaliza, abre o resumo e só então atualiza os dados', async () => {
   await user.click(await screen.findByRole('button', { name: 'Finalizar mesmo assim' }))
 
   await waitFor(() => expect(router.state.location.pathname).toBe('/treino/7/concluido'))
+})
+
+it('o resumo mostra exercícios, séries e o que falta treinar na semana', async () => {
+  server.use(
+    http.post(url('/api/auth/refresh'), () => HttpResponse.json(session())),
+    http.get(url('/api/workouts/7/summary'), () =>
+      HttpResponse.json({
+        id: 7,
+        date: '2026-12-07',
+        title: 'Peito',
+        exercise_count: 2,
+        set_count: 3,
+        streak: { current: 1, record: 5 },
+        week_groups: MUSCLE_GROUPS.filter((group) => group !== 'abdomen'),
+      }),
+    ),
+  )
+  renderApp('/treino/7/concluido')
+
+  expect(await screen.findByText('Treino de peito, 7 de dezembro')).toBeInTheDocument()
+  expect(screen.getByText('exercícios')).toBeInTheDocument()
+  expect(screen.getByText('9 de 10')).toBeInTheDocument()
+  const missing = within(screen.getByRole('list', { name: 'Ainda faltam nesta semana' }))
+  expect(missing.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Abdômen'])
 })

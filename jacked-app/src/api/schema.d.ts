@@ -1083,10 +1083,10 @@ export interface components {
             date: string;
             /** Title */
             title: string;
+            /** Exercise Count */
+            exercise_count: number;
             /** Set Count */
             set_count: number;
-            /** Volume Kg */
-            volume_kg: number;
             streak: components["schemas"]["StreakOut"];
             /** Week Groups */
             week_groups: string[];
