@@ -49,7 +49,9 @@ describe('adicionar comida', () => {
     const { user, router } = renderApp('/dieta/adicionar')
 
     await user.click(await screen.findByRole('button', { name: 'Almoço' }))
-    await user.click(await screen.findByRole('button', { name: /Arroz e jambu/ }))
+    const recent = await screen.findByRole('button', { name: /Arroz e jambu/ })
+    await user.click(recent)
+    expect(recent).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByLabelText('Peso do prato')).toHaveValue('200')
     await user.click(screen.getByRole('button', { name: 'Calcular calorias' }))
 

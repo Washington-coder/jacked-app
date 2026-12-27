@@ -2,9 +2,10 @@ import { useNavigate } from 'react-router'
 import { useEstimatePlate, useRecentMeals } from '@/api/queries'
 import { Button } from '@/components/ui/Button'
 import { NumberField, Stepper } from '@/components/ui/Stepper'
-import { clamp, formatNumber } from '@/lib/format'
+import { clamp } from '@/lib/format'
 import { useMealDraft } from '@/stores/mealDraft'
 import { MAX_GRAMS } from './meals'
+import { RecentMeals } from './RecentMeals'
 import { SparkleIcon } from './SparkleIcon'
 
 const STEP = 10
@@ -64,23 +65,11 @@ export function PlateEntry({ aiEnabled }: { aiEnabled: boolean }) {
         </Stepper>
       </div>
       {recent.data && recent.data.length > 0 && (
-        <section className="mt-1.5">
-          <h2 className="mb-1 ml-1 text-base font-semibold">Repetir uma comida recente</h2>
-          <ul>
-            {recent.data.map((meal) => (
-              <li key={meal.description} className="border-b-[1.5px] border-inner">
-                <button
-                  type="button"
-                  onClick={() => update({ description: meal.description, grams: meal.grams })}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 px-1 py-2 text-left text-base transition-colors hover:text-link"
-                >
-                  <span className="font-medium">{meal.description}</span>
-                  <span className="flex-none text-muted">{formatNumber(meal.grams)} g</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <RecentMeals
+          meals={recent.data}
+          isPicked={(meal) => meal.description === description && meal.grams === grams}
+          onPick={({ description, grams }) => update({ description, grams })}
+        />
       )}
       <Button
         type="submit"
