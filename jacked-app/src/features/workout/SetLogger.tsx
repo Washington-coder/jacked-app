@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/Button'
 import { PageBody } from '@/components/ui/Page'
 import { Stepper } from '@/components/ui/Stepper'
 import { cn } from '@/lib/cn'
-import { shortDate } from '@/lib/dates'
 import { clamp, formatClock, formatKg } from '@/lib/format'
 import { FinishWorkoutButton } from './FinishWorkoutButton'
 import { barHint, isComplete, minimumWeight, nextExercise } from './progress'
@@ -127,13 +126,17 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
       </div>
       <SetList exercise={exercise} />
       <div className="flex min-h-11 items-center justify-between gap-3 text-base">
-        <RestOrLastTime remaining={rest.remaining} last={exercise.last} />
+        {rest.remaining > 0 && (
+          <p role="timer">
+            Descanso <strong className="font-semibold">{formatClock(rest.remaining)}</strong>
+          </p>
+        )}
         {exercise.done.length > 0 && (
           <Button
             variant="secondary"
             disabled={busy}
             onClick={undoSet}
-            className="min-h-11 w-auto flex-none px-3.5 text-[15px]"
+            className="ml-auto min-h-11 w-auto flex-none px-3.5 text-[15px]"
           >
             <Undo2 aria-hidden className="size-4" />
             Desfazer série
@@ -176,24 +179,5 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
         </Button>
       </nav>
     </PageBody>
-  )
-}
-
-function RestOrLastTime({ remaining, last }: { remaining: number; last: WorkoutExercise['last'] }) {
-  if (remaining > 0) {
-    return (
-      <p role="timer">
-        Descanso <strong className="font-semibold">{formatClock(remaining)}</strong>
-      </p>
-    )
-  }
-  if (!last) return <p className="text-muted">Primeira vez neste exercício</p>
-  return (
-    <p>
-      Em {shortDate(last.date)} você fez{' '}
-      <strong className="font-semibold">
-        {last.weight > 0 ? `${formatKg(last.weight)} kg × ${last.reps}` : `${last.reps} reps`}
-      </strong>
-    </p>
   )
 }

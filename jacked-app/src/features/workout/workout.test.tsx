@@ -55,7 +55,6 @@ describe('registrar série', () => {
 
     expect(await screen.findByRole('heading', { name: 'Supino reto' })).toBeInTheDocument()
     expect(screen.getByText('barra 20 kg + 10 kg de cada lado')).toBeInTheDocument()
-    expect(screen.getByText('40 kg × 8')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Aumentar carga' }))
     await user.click(screen.getByRole('button', { name: 'Diminuir repetições' }))
@@ -76,7 +75,6 @@ describe('registrar série', () => {
     await user.click(await screen.findByRole('button', { name: 'Próximo: Crucifixo' }))
 
     expect(await screen.findByRole('heading', { name: 'Crucifixo' })).toBeInTheDocument()
-    expect(screen.getByText('Primeira vez neste exercício')).toBeInTheDocument()
   })
 
   it('anda pelos exercícios nos dois sentidos, sem precisar terminar as séries', async () => {
