@@ -18,10 +18,10 @@ class Split:
 
 
 CHEST = Split("Peito", (("peito", 4), ("triceps", 3)))
-BACK = Split("Costas", (("costas", 4), ("biceps", 3)))
+BACK = Split("Costas", (("costas", 4), ("biceps", 3), ("antebraco", 1)))
 LEGS = Split("Pernas", (("quadriceps", 3), ("posterior", 2), ("gluteos", 1), ("panturrilhas", 1)))
 SHOULDERS = Split("Ombros", (("ombros", 4), ("abdomen", 3)))
-ARMS = Split("Braços", (("biceps", 3), ("triceps", 3)))
+ARMS = Split("Braços", (("biceps", 3), ("triceps", 3), ("antebraco", 1)))
 GLUTES = Split("Glúteos", (("gluteos", 3), ("posterior", 2), ("panturrilhas", 1)))
 CORE = Split("Abdômen", (("abdomen", 4), ("panturrilhas", 2)))
 FULL_BODY = Split(
@@ -35,12 +35,21 @@ FULL_BODY = Split(
         ("gluteos", 1),
         ("biceps", 1),
         ("triceps", 1),
+        ("antebraco", 1),
         ("panturrilhas", 1),
         ("abdomen", 1),
     ),
 )
 UPPER = Split(
-    "Superior", (("peito", 2), ("costas", 2), ("ombros", 1), ("biceps", 1), ("triceps", 1))
+    "Superior",
+    (
+        ("peito", 2),
+        ("costas", 2),
+        ("ombros", 1),
+        ("biceps", 1),
+        ("triceps", 1),
+        ("antebraco", 1),
+    ),
 )
 LOWER = Split(
     "Inferior",
@@ -52,7 +61,7 @@ LEGS_AND_CORE = Split(
     (("quadriceps", 2), ("posterior", 2), ("gluteos", 1), ("panturrilhas", 1), ("abdomen", 1)),
 )
 
-# Toda opção passa pelos dez grupos musculares na semana.
+# Toda opção passa por todos os grupos musculares na semana.
 SPLITS: dict[int, tuple[Split, ...]] = {
     1: (FULL_BODY,),
     2: (UPPER, LOWER),

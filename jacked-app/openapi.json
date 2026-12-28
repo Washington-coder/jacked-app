@@ -2441,7 +2441,7 @@
               "type": "string"
             },
             "type": "array",
-            "maxItems": 48,
+            "maxItems": 51,
             "title": "Favorite Exercises",
             "default": []
           },

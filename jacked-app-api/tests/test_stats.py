@@ -100,9 +100,9 @@ def test_commitment_of_a_closed_week() -> None:
         last_day=day(6),
     )
 
-    assert (result.training.percent, result.body.percent) == (100, 40)
+    assert (result.training.percent, result.body.percent) == (100, 36)
     assert (result.cardio.percent, result.diet.percent) == (100, 0)
-    assert result.percent == 60
+    assert result.percent == 59
 
 
 def test_growth() -> None:

@@ -6,6 +6,7 @@ export const MUSCLE_NAMES = {
   ombros: 'Ombros',
   biceps: 'Bíceps',
   triceps: 'Tríceps',
+  antebraco: 'Antebraço',
   quadriceps: 'Quadríceps',
   posterior: 'Posterior',
   gluteos: 'Glúteos',

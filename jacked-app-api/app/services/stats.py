@@ -5,12 +5,13 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Literal
 
+from app.catalog import GROUP_NAMES
+
 DayStatus = Literal["done", "missed", "today", "future", "rest"]
 
 DIET_TOLERANCE = 0.10
 CARDIO_PER_WEEK = 2
 COMMITMENT_WEEKS = 4
-ALL_GROUPS = 10
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,7 +149,7 @@ def commitment(
         # São metas da semana toda, então só entram as semanas que já fecharam.
         if week >= started_on and week_end < today:
             body_done += len(groups)
-            body_expected += ALL_GROUPS
+            body_expected += len(GROUP_NAMES)
             if wants_cardio:
                 cardio_done += min(cardio, CARDIO_PER_WEEK)
                 cardio_expected += CARDIO_PER_WEEK

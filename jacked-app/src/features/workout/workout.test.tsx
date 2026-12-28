@@ -146,7 +146,7 @@ it('o resumo mostra exercícios, séries e o que falta treinar na semana', async
 
   expect(await screen.findByText('Treino de peito, 7 de dezembro')).toBeInTheDocument()
   expect(screen.getByText('exercícios')).toBeInTheDocument()
-  expect(screen.getByText('9 de 10')).toBeInTheDocument()
+  expect(screen.getByText('10 de 11')).toBeInTheDocument()
   const missing = within(screen.getByRole('list', { name: 'Ainda faltam nesta semana' }))
   expect(missing.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Abdômen'])
 })
