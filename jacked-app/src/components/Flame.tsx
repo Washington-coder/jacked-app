@@ -2,12 +2,16 @@ import { AnimatedNumber } from './ui/AnimatedNumber'
 
 const LAYERS = [
   {
-    className: 'fill-flame-outer stroke-flame-outer',
-    d: 'M54 1C56 13 64 20 70 29C72 26 73 22 72 17C82 27 88 41 88 55C88 76 71 89 50 89C29 89 12 76 12 56C12 43 19 35 21 21C27 25 31 30 33 36C40 28 45 15 54 1Z',
+    className: 'fill-flame-1 [animation-direction:alternate-reverse] [animation-duration:1.6s]',
+    d: 'M50 2C54 14 62 22 68 32C70 28 71 24 71 19C80 30 86 42 86 56C86 76 70 88 50 88C30 88 14 76 14 57C14 44 21 36 25 23C30 29 33 34 37 36C38 22 43 12 50 2Z',
   },
   {
-    className: 'fill-flame-inner stroke-flame-inner [animation-duration:0.8s]',
-    d: 'M53 27C55 37 63 42 68 49C70 47 71 45 71 42C76 48 78 54 78 61C78 76 66 86 50 86C34 86 22 76 22 62C22 54 26 49 28 42C32 45 34 48 36 51C44 46 49 38 53 27Z',
+    className: 'fill-flame-2',
+    d: 'M50 18C54 30 74 40 74 60C74 77 63 86 50 86C37 86 26 77 26 61C26 50 32 44 36 35C39 42 42 45 45 46C44 36 46 26 50 18Z',
+  },
+  {
+    className: 'fill-flame-3 [animation-duration:0.7s]',
+    d: 'M51 36C55 46 67 51 67 66C67 78 60 84 50 84C40 84 33 78 33 67C33 57 38 53 41 47C43 52 46 54 48 54C47 48 49 41 51 36Z',
   },
 ]
 
@@ -20,13 +24,11 @@ export function Flame({ count }: { count: number }) {
           <path
             key={d}
             d={d}
-            strokeWidth={2}
-            strokeLinejoin="round"
             className={`origin-[50%_100%] animate-flame [transform-box:fill-box] ${className}`}
           />
         ))}
       </svg>
-      <span className="absolute inset-x-0 top-[74%] -translate-y-1/2 text-center display text-[84px] leading-none text-white">
+      <span className="absolute inset-x-0 top-[71%] -translate-y-1/2 text-center display text-[92px] leading-none text-white [-webkit-text-stroke:7px_#a8430a] [paint-order:stroke_fill]">
         <AnimatedNumber value={count} />
       </span>
     </div>
