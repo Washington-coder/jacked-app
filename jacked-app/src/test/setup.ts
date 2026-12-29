@@ -20,3 +20,13 @@ afterEach(() => {
   sessionStorage.clear()
 })
 afterAll(() => server.close())
+
+// O jsdom não tem IntersectionObserver, usado pelas animações que esperam a seção aparecer.
+vi.stubGlobal(
+  'IntersectionObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+)

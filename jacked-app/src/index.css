@@ -38,6 +38,10 @@
   --color-weight: #8faaff;
   --color-reps: #bda6ff;
 
+  /* Comprometimento: treino usa brand-soft e dieta usa kcal */
+  --color-body: #bda6ff;
+  --color-cardio: #7cc8ff;
+
   /* Corpo humano */
   --color-muscle: #ff4438;
   --color-muscle-idle: #626977;

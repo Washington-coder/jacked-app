@@ -1,90 +1,139 @@
+import { Dumbbell, HeartPulse, PersonStanding, Utensils, type LucideIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { Dashboard } from '@/api/types'
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 import { Card, CardTitle } from '@/components/ui/Card'
-import { shortDate } from '@/lib/dates'
+import { cn } from '@/lib/cn'
 
 type Commitment = Dashboard['commitment']
 type Item = Commitment['items'][number]
 
-const LABELS: Record<Item['key'], { name: string; unit: string }> = {
-  training: { name: 'Dias de treino', unit: 'dias' },
-  body: { name: 'Corpo completo', unit: 'grupos' },
-  diet: { name: 'Dieta', unit: 'dias' },
-  cardio: { name: 'Cardio', unit: 'sessões' },
+interface ItemStyle {
+  name: string
+  icon: LucideIcon
+  color: string
+  /** O boneco do Lucide é menor que os outros ícones. */
+  iconClass?: string
 }
 
-const percentText = (percent: number | null) => (percent === null ? '–' : `${percent}%`)
+const STYLES: Record<Item['key'], ItemStyle> = {
+  training: { name: 'Treino', icon: Dumbbell, color: 'text-brand-soft' },
+  body: {
+    name: 'Corpo todo',
+    icon: PersonStanding,
+    color: 'text-body',
+    iconClass: 'size-10.5 stroke-[1.5]',
+  },
+  diet: { name: 'Dieta', icon: Utensils, color: 'text-kcal' },
+  cardio: { name: 'Cardio', icon: HeartPulse, color: 'text-cardio' },
+}
 
-function ItemBar({ item, delay }: { item: Item; delay: number }) {
-  const { name, unit } = LABELS[item.key]
+const SIZE = 200
+const GAP = 0.01
+
+interface SliceProps {
+  /** Começo e tamanho da fatia, de 0 a 1 da volta. */
+  start: number
+  length: number
+  /** Quanto da fatia está cumprido, de 0 a 100. */
+  percent: number
+  width: number
+  delay?: number
+}
+
+/** Uma fatia do gráfico: a parte cumprida em cor cheia e o que faltou apagado. */
+function Slice({ start, length, percent, width, delay = 0 }: SliceProps) {
+  const circle = {
+    cx: SIZE / 2,
+    cy: SIZE / 2,
+    r: (SIZE - width) / 2 - 1,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: width,
+  }
   return (
-    <li className="flex flex-col gap-1.5">
-      <p className="flex items-baseline gap-2">
-        <span className="text-base font-semibold">{name}</span>
-        <span className="text-sm text-muted">
-          {item.percent === null
-            ? 'depois da 1ª semana completa'
-            : `${item.done} de ${item.expected} ${unit}`}
-        </span>
-        <span className="ml-auto display text-[22px] leading-none">
-          {percentText(item.percent)}
-        </span>
-      </p>
-      <div aria-hidden className="h-3 overflow-hidden rounded bg-inner">
-        <motion.div
-          className="h-full origin-left rounded bg-accent"
-          style={{ width: `${item.percent ?? 0}%` }}
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
+    <>
+      <motion.circle
+        {...circle}
+        strokeOpacity={0.22}
+        initial={false}
+        animate={{ pathLength: length, pathOffset: start }}
+      />
+      {percent > 0 && (
+        <motion.circle
+          {...circle}
+          initial={{ pathLength: 0, pathOffset: start }}
+          whileInView={{ pathLength: (length * percent) / 100, pathOffset: start }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, delay, ease: 'easeOut' }}
         />
-      </div>
+      )}
+    </>
+  )
+}
+
+function TotalChart({ percent, items }: Pick<Commitment, 'percent' | 'items'>) {
+  const counted = items.filter((item) => item.percent !== null)
+  const slices = counted.length > 0 ? counted : items
+  const share = 1 / slices.length
+  return (
+    <div className="relative mx-auto mt-4.5 mb-5.5 size-52">
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden className="block size-full -rotate-90">
+        {slices.map((item, index) => (
+          <g key={item.key} className={STYLES[item.key].color}>
+            <Slice
+              start={index * share + GAP / 2}
+              length={share - GAP}
+              percent={item.percent ?? 0}
+              width={26}
+              delay={index * 0.1}
+            />
+          </g>
+        ))}
+      </svg>
+      <p className="absolute inset-0 flex items-center justify-center display text-[72px] leading-none">
+        {percent === null ? '–' : <AnimatedNumber value={percent} format={(v) => `${v}%`} />}
+      </p>
+    </div>
+  )
+}
+
+function ItemTile({ item }: { item: Item }) {
+  const { name, icon: Icon, color, iconClass } = STYLES[item.key]
+  return (
+    <li className="flex flex-col items-center rounded-[14px] bg-bg px-2 pt-4 pb-3.5 text-center">
+      <span className={cn('relative flex size-21 items-center justify-center', color)}>
+        <svg
+          viewBox={`0 0 ${SIZE} ${SIZE}`}
+          aria-hidden
+          className="absolute inset-0 size-full -rotate-90"
+        >
+          <Slice start={0} length={1} percent={item.percent ?? 0} width={22} />
+        </svg>
+        <Icon aria-hidden className={cn('size-7.5', iconClass)} />
+      </span>
+      <span className="mt-3 display text-[32px] leading-none">
+        {item.percent === null ? '–' : `${item.percent}%`}
+      </span>
+      <span className="mt-1 text-base font-medium">{name}</span>
     </li>
   )
 }
 
 export function CommitmentCard({ commitment }: { commitment: Commitment }) {
-  const { percent, items, weeks } = commitment
+  const { percent, items } = commitment
   return (
-    <Card className="flex flex-col gap-4.5">
-      <div className="flex items-end gap-3">
-        <span className="pb-0.5 display text-[84px] leading-[0.76]">
-          {percent === null ? '–' : <AnimatedNumber value={percent} format={(v) => `${v}%`} />}
-        </span>
-        <div>
-          <CardTitle>Comprometimento</CardTitle>
-          <p className="mt-0.5 text-[15px] leading-tight text-muted">nas últimas 4 semanas</p>
-        </div>
-      </div>
-      <ul className="flex flex-col gap-4.5">
-        {items.map((item, index) => (
-          <ItemBar key={item.key} item={item} delay={index * 0.08} />
+    <Card>
+      <CardTitle className="text-center">Comprometimento</CardTitle>
+      <p className="mt-0.5 text-center text-[15px] text-muted">
+        {percent === null ? 'aparece depois da primeira semana completa' : 'últimas 4 semanas'}
+      </p>
+      <TotalChart percent={percent} items={items} />
+      <ul className="grid grid-cols-2 gap-2.5">
+        {items.map((item) => (
+          <ItemTile key={item.key} item={item} />
         ))}
       </ul>
-      <div className="flex flex-col gap-3">
-        <h3 className="text-[15px] font-semibold">Semana a semana</h3>
-        <ol className="flex items-end">
-          {weeks.map((week, index) => (
-            <li key={week.start} className="flex flex-1 flex-col items-center gap-1.5">
-              <span className="display text-lg leading-none">{percentText(week.percent)}</span>
-              <motion.span
-                aria-hidden
-                className="w-6 origin-bottom rounded-t bg-accent"
-                style={{ height: Math.max(2, (week.percent ?? 0) * 0.64) }}
-                initial={{ scaleY: 0 }}
-                whileInView={{ scaleY: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.08, ease: 'easeOut' }}
-              />
-              <span className="self-stretch border-t-[1.5px] border-line pt-1.5 text-center text-[13px] text-muted">
-                {shortDate(week.start)}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
     </Card>
   )
 }
