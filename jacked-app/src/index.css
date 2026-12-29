@@ -48,7 +48,8 @@
   --color-skin: #363b46;
 
   /* Fogo */
-  --color-flame: #e85d0c;
+  --color-flame-outer: #ff9a2e;
+  --color-flame-inner: #e8500c;
   --color-notice: #ffd54a;
 
   --font-sans: 'Barlow', 'Segoe UI', sans-serif;
