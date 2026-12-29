@@ -28,7 +28,7 @@ export function Flame({ count }: { count: number }) {
           />
         ))}
       </svg>
-      <span className="absolute inset-x-0 top-[71%] -translate-y-1/2 text-center display text-[92px] leading-none text-white [-webkit-text-stroke:7px_#a8430a] [paint-order:stroke_fill]">
+      <span className="absolute inset-x-0 top-[71%] -translate-y-1/2 text-center display text-[92px] leading-none text-white">
         <AnimatedNumber value={count} />
       </span>
     </div>
