@@ -64,7 +64,7 @@ function EstimateScreen({ estimate, diet }: { estimate: Estimate; diet: DietToda
                   <span className="text-sm leading-snug text-muted">
                     {item.kcal_per_100g} kcal em 100 g
                     {!item.recognized && (
-                      <span className="block text-flame-3">Não conheço, usei uma média</span>
+                      <span className="block text-notice">Não conheço, usei uma média</span>
                     )}
                   </span>
                   <div className="flex items-center gap-1.5">
