@@ -10,5 +10,8 @@
       "framework": "fastapi"
     }
   },
-  "rewrites": []
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "jacked-app-api" } },
+    { "source": "/(.*)", "destination": { "service": "jacked-app" } }
+  ]
 }
