@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "jacked-app": {
+      "root": "jacked-app",
+      "framework": "vite"
+    },
+    "jacked-app-api": {
+      "root": "jacked-app-api",
+      "framework": "fastapi"
+    }
+  },
+  "rewrites": []
+}
