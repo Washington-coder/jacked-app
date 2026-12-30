@@ -3,7 +3,8 @@
   "services": {
     "jacked-app": {
       "root": "jacked-app",
-      "framework": "vite"
+      "framework": "vite",
+      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
     },
     "jacked-app-api": {
       "root": "jacked-app-api",
