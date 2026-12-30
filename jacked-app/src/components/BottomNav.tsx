@@ -1,6 +1,5 @@
 import { ChartLine, Dumbbell, House, Utensils } from 'lucide-react'
-import { motion } from 'motion/react'
-import { NavLink } from 'react-router'
+import { matchPath, NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
 
 const LINKS = [
@@ -11,11 +10,19 @@ const LINKS = [
 ]
 
 export function BottomNav() {
+  const { pathname } = useLocation()
+  const active = LINKS.findIndex(({ to }) => matchPath(to, pathname))
   return (
     <nav
       aria-label="Principal"
-      className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-4 mt-auto flex rounded-2xl border border-divider bg-card p-1.5"
+      className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-4 mt-auto flex rounded-3xl border border-divider bg-card p-1.5"
     >
+      {/* Um destaque só, que desliza em % da própria largura até a aba aberta. */}
+      <span
+        aria-hidden
+        style={{ transform: `translateX(${active * 100}%)` }}
+        className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/4)] rounded-[18px] bg-inner transition-transform duration-400 ease-in-out"
+      />
       {LINKS.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
@@ -23,24 +30,13 @@ export function BottomNav() {
           end
           className={({ isActive }) =>
             cn(
-              'relative flex min-h-13 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-semibold transition-colors',
+              'relative flex min-h-17 min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-[18px] text-[13px] leading-4 font-semibold transition-colors duration-400',
               isActive ? 'text-link' : 'text-muted hover:text-ink',
             )
           }
         >
-          {({ isActive }) => (
-            <>
-              {isActive && (
-                <motion.span
-                  layoutId="nav"
-                  className="absolute inset-0 rounded-xl bg-inner"
-                  transition={{ type: 'spring', bounce: 0.15, duration: 0.45 }}
-                />
-              )}
-              <Icon aria-hidden className="relative size-[22px]" />
-              <span className="relative">{label}</span>
-            </>
-          )}
+          <Icon aria-hidden className="size-6" />
+          {label}
         </NavLink>
       ))}
     </nav>

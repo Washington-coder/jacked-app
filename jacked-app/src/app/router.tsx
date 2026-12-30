@@ -42,6 +42,7 @@ export const routes: RouteObject[] = [
                 Component: RequireProfile,
                 children: [
                   {
+                    id: 'tabs',
                     Component: TabsLayout,
                     children: [
                       {
