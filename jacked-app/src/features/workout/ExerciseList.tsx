@@ -1,10 +1,12 @@
 import { Check } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useCatalog } from '@/api/queries'
 import type { Exercise, Workout, WorkoutExercise } from '@/api/types'
 import { cn } from '@/lib/cn'
 import { formatKg } from '@/lib/format'
 import { muscleText } from '@/lib/muscles'
+import { ExerciseSheet } from './ExerciseSheet'
 import { isComplete, nextExercise, setsPath } from './progress'
 
 function StatusCircle({
@@ -70,34 +72,46 @@ function ExerciseRow({
   )
 }
 
-/** Com o treino aberto, tocar em um exercício abre o registro dele. */
+/** Com o treino aberto, tocar em um exercício abre o registro dele. Fora disso, abre os detalhes. */
 export function ExerciseList({ workout }: { workout: Workout }) {
   const { exercises } = useCatalog()
+  const [selected, setSelected] = useState<WorkoutExercise | null>(null)
   const current = workout.state === 'done' ? undefined : nextExercise(workout)?.slug
-  const rowClass = 'flex items-center gap-3.5 py-3'
+  // O fundo passa um pouco da linha, para o destaque não encostar no texto.
+  const rowClass =
+    '-mx-2.5 my-1 flex w-[calc(100%+20px)] items-center gap-3.5 rounded-xl px-2.5 py-2 text-left transition duration-150 hover:bg-inner active:scale-[0.98] active:bg-divider'
   return (
-    <ol>
-      {workout.exercises.map((item, index) => {
-        const row = (
-          <ExerciseRow
-            item={item}
-            info={exercises.get(item.slug)}
-            position={index + 1}
-            current={item.slug === current}
-          />
-        )
-        return (
-          <li key={item.slug} className="border-t-[1.5px] border-divider first:border-t-0">
-            {workout.state === 'in_progress' ? (
-              <Link to={setsPath(item.slug)} className={rowClass}>
-                {row}
-              </Link>
-            ) : (
-              <div className={rowClass}>{row}</div>
-            )}
-          </li>
-        )
-      })}
-    </ol>
+    <>
+      <ol>
+        {workout.exercises.map((item, index) => {
+          const row = (
+            <ExerciseRow
+              item={item}
+              info={exercises.get(item.slug)}
+              position={index + 1}
+              current={item.slug === current}
+            />
+          )
+          return (
+            <li key={item.slug} className="border-t-[1.5px] border-divider first:border-t-0">
+              {workout.state === 'in_progress' ? (
+                <Link to={setsPath(item.slug)} className={rowClass}>
+                  {row}
+                </Link>
+              ) : (
+                <button type="button" onClick={() => setSelected(item)} className={rowClass}>
+                  {row}
+                </button>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      <ExerciseSheet
+        exercise={selected}
+        info={selected ? exercises.get(selected.slug) : undefined}
+        onClose={() => setSelected(null)}
+      />
+    </>
   )
 }

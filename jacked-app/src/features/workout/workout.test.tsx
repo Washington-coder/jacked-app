@@ -109,6 +109,48 @@ describe('registrar série', () => {
   })
 })
 
+describe('lista de exercícios', () => {
+  it('com o treino aberto, tocar em um exercício abre o registro dele', async () => {
+    fakeWorkoutApi(workout)
+    const { user, router } = renderApp('/treino')
+
+    await user.click(await screen.findByRole('link', { name: /Crucifixo/ }))
+
+    expect(await screen.findByRole('heading', { name: 'Crucifixo' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/treino/series')
+  })
+
+  it('antes de começar, mostra os detalhes sem iniciar o treino', async () => {
+    fakeWorkoutApi({ ...workout, id: null, state: 'planned' })
+    const { user, router } = renderApp('/treino')
+
+    await user.click(await screen.findByRole('button', { name: /Supino reto/ }))
+
+    const sheet = await screen.findByRole('dialog', { name: 'Supino reto' })
+    expect(sheet).toHaveTextContent('Dica de Supino reto')
+    expect(sheet).toHaveTextContent('Última vez, 30 de novembro40 kg × 8')
+    expect(router.state.location.pathname).toBe('/treino')
+
+    await user.click(within(sheet).getByRole('button', { name: 'Fechar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('depois de concluir, mostra as séries feitas', async () => {
+    const exercises = workout.exercises.map((exercise) => ({
+      ...exercise,
+      done: [{ position: 0, weight: 42.5, reps: 7 }],
+    }))
+    fakeWorkoutApi({ ...workout, state: 'done', exercises })
+    const { user } = renderApp('/treino')
+
+    await user.click(await screen.findByRole('button', { name: /Supino reto/ }))
+
+    expect(await screen.findByRole('dialog', { name: 'Supino reto' })).toHaveTextContent(
+      'Séries feitas42,5 kg × 7',
+    )
+  })
+})
+
 it('finaliza, abre o resumo e só então atualiza os dados', async () => {
   fakeWorkoutApi({ ...workout, done_sets: 1 })
   server.use(
