@@ -1,6 +1,8 @@
 import { Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { parseDigits } from '@/lib/format'
+import { RollingInput } from './RollingInput'
 
 interface StepButtonProps {
   label: string
@@ -75,6 +77,7 @@ interface StepperProps {
   name: string
   onDown: () => void
   onUp: () => void
+  /** O valor, em um RollingNumber ou NumberField, para girar a cada passo. */
   children: ReactNode
   disabled?: boolean
 }
@@ -115,14 +118,15 @@ export function NumberField({
 }: NumberFieldProps) {
   return (
     <>
-      <input
+      <RollingInput
         id={id}
         aria-label={label}
         inputMode="numeric"
-        value={value || ''}
-        onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, '')))}
+        text={value ? String(value) : ''}
+        value={value}
+        onTextChange={(text) => onChange(parseDigits(text))}
         style={{ width: `${digits * 0.5 + 0.05}em` }}
-        className={cn('bg-transparent text-right display text-[46px] leading-none', className)}
+        className={cn('display text-[46px] leading-none', className)}
       />
       <span className={cn('text-[17px] text-muted', unitClassName)}>{unit}</span>
     </>

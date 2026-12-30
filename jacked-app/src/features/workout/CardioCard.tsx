@@ -5,6 +5,7 @@ import type { CardioDay } from '@/api/types'
 import { CardioIcon } from '@/components/CardioIcon'
 import { Button } from '@/components/ui/Button'
 import { Card, CardTitle } from '@/components/ui/Card'
+import { RollingNumber } from '@/components/ui/RollingNumber'
 import { StepButton } from '@/components/ui/Stepper'
 import { cn } from '@/lib/cn'
 import { clamp } from '@/lib/format'
@@ -49,7 +50,7 @@ export function CardioCard({ cardio }: { cardio: CardioDay }) {
             />
           )}
           <p aria-live="polite" className="min-w-16 text-center">
-            <span className="display text-[30px] leading-none">{shown}</span>{' '}
+            <RollingNumber value={shown} className="display text-[30px] leading-none" />{' '}
             <span className="text-[15px]">min</span>
           </p>
           {!cardio.done && (

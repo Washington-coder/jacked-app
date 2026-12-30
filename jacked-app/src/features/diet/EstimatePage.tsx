@@ -6,6 +6,7 @@ import { QueryState } from '@/components/QueryState'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card, CardTitle } from '@/components/ui/Card'
 import { BackLink, Page, PageBody } from '@/components/ui/Page'
+import { RollingNumber } from '@/components/ui/RollingNumber'
 import { StepButton } from '@/components/ui/Stepper'
 import { clamp, formatNumber } from '@/lib/format'
 import { useMealDraft } from '@/stores/mealDraft'
@@ -56,7 +57,7 @@ function EstimateScreen({ estimate, diet }: { estimate: Estimate; diet: DietToda
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-[17px] font-semibold">{item.name}</span>
                   <span className="flex-none display text-2xl leading-none text-kcal">
-                    {formatNumber(kcalOf(item.grams, item.kcal_per_100g))}{' '}
+                    <RollingNumber value={kcalOf(item.grams, item.kcal_per_100g)} />{' '}
                     <span className="font-sans text-sm font-medium text-ink">kcal</span>
                   </span>
                 </div>
@@ -79,7 +80,7 @@ function EstimateScreen({ estimate, diet }: { estimate: Estimate; diet: DietToda
                       aria-live="polite"
                       className="w-16 text-center text-[17px] font-semibold text-weight"
                     >
-                      {formatNumber(item.grams)} g
+                      <RollingNumber value={item.grams} /> g
                     </span>
                     <StepButton
                       size="md"

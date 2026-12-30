@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useSaveBodyWeight } from '@/api/queries'
 import { Button } from '@/components/ui/Button'
+import { RollingInput } from '@/components/ui/RollingInput'
 import { Sheet } from '@/components/ui/Sheet'
 import { Stepper } from '@/components/ui/Stepper'
 import { clamp } from '@/lib/format'
@@ -60,12 +61,13 @@ function WeightForm({ initial, onDone }: { initial: number; onDone: () => void }
     >
       <div className="rounded-2xl bg-bg">
         <Stepper name="peso" onDown={() => change(-0.1)} onUp={() => change(0.1)}>
-          <input
+          <RollingInput
             aria-label="Peso em quilos"
             inputMode="decimal"
-            value={text}
-            onChange={(event) => setText(event.target.value.replace(/[^\d.,]/g, '').slice(0, 5))}
-            className="w-28 bg-transparent text-right display text-[52px] leading-none text-weight"
+            text={text}
+            value={kg || 0}
+            onTextChange={(next) => setText(next.replace(/[^\d.,]/g, '').slice(0, 5))}
+            className="w-28 display text-[52px] leading-none text-weight"
           />
           <span className="text-[17px] text-muted">kg</span>
         </Stepper>

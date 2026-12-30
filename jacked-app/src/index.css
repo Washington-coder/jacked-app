@@ -110,6 +110,15 @@
   font-weight: 700;
 }
 
+/* Algarismos de uma coluna do RollingNumber. O 0 repetido emenda o 9 com o começo. */
+@utility digit-strip {
+  white-space: pre;
+
+  &::before {
+    content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0';
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
 }

@@ -4,6 +4,7 @@ import { useSaveSet, useUndoSet } from '@/api/queries'
 import type { Exercise, Workout, WorkoutExercise } from '@/api/types'
 import { Button } from '@/components/ui/Button'
 import { PageBody } from '@/components/ui/Page'
+import { RollingNumber } from '@/components/ui/RollingNumber'
 import { Stepper } from '@/components/ui/Stepper'
 import { cn } from '@/lib/cn'
 import { clamp, formatClock, formatKg } from '@/lib/format'
@@ -104,7 +105,11 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
         <p className="mx-1 mb-1.5 text-base font-semibold">Carga</p>
         <Stepper name="carga" onDown={() => changeWeight(-1)} onUp={() => changeWeight(1)}>
           <span aria-live="polite">
-            <span className="display text-[46px] leading-none text-weight">{formatKg(weight)}</span>{' '}
+            <RollingNumber
+              value={weight}
+              format={formatKg}
+              className="display text-[46px] leading-none text-weight"
+            />{' '}
             <span className="text-[17px] text-muted">kg</span>
           </span>
         </Stepper>
@@ -117,7 +122,7 @@ export function SetLogger({ workout, exercise, info, nameOf, onOpen }: SetLogger
           onUp={() => setReps((value) => clamp(value + 1, 1, MAX_REPS))}
         >
           <span aria-live="polite" className="display text-[46px] leading-none text-reps">
-            {reps}
+            <RollingNumber value={reps} />
           </span>
         </Stepper>
       </div>
